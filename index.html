@@ -1,1 +1,109 @@
 
+
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TIKTOK TRACKER PRO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#10111a;color:white;font-family:Arial,sans-serif}
+.container{max-width:600px;margin:auto}
+h1{text-align:center;color:#25f4ee}
+.card{background:#202231;padding:18px;border-radius:14px;margin:16px 0}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #444;border-radius:8px;background:#303244;color:white;font-size:16px}
+button{padding:12px;border:0;border-radius:8px;background:#25f4ee;color:#111;font-weight:bold;font-size:15px;cursor:pointer;margin-top:8px}
+button.delete{background:#ff4b68;color:white}
+.account{background:#303244;padding:14px;border-radius:10px;margin:12px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+small{color:#bbb}
+</style>
+</head>
+<body>
+<div class="container">
+<h1> TIKTOK TRACKER PRO </h1>
+
+<div class="card">
+<h3>➕ Add TikTok Account</h3>
+<input id="username" placeholder="TikTok Username (@name)">
+<button onclick="addAccount()">Add Account</button>
+</div>
+
+<div class="card">
+<h3>📊 My Accounts</h3>
+<div id="accounts"></div>
+</div>
+</div>
+
+<script>
+let accounts = JSON.parse(localStorage.getItem("trackerPro") || "[]");
+
+function saveData(){
+ localStorage.setItem("trackerPro",JSON.stringify(accounts));
+ render();
+}
+
+function addAccount(){
+ const input=document.getElementById("username");
+ let name=input.value.trim().replace("@","");
+ if(!name){alert("Username ထည့်ပါ");return;}
+ if(accounts.some(a=>a.username.toLowerCase()===name.toLowerCase())){
+ alert("ဒီ Account ရှိပြီးသားပါ");return;
+ }
+ accounts.push({username:name,followers:0,likes:0,views:0});
+ input.value="";
+ saveData();
+}
+
+function updateStats(index){
+ let a=accounts[index];
+ let followers=prompt("Followers အရေအတွက်",a.followers);
+ if(followers===null)return;
+ let likes=prompt("Likes အရေအတွက်",a.likes);
+ if(likes===null)return;
+ let views=prompt("Views အရေအတွက်",a.views);
+ if(views===null)return;
+
+ a.followers=Math.max(0,Number(followers)||0);
+ a.likes=Math.max(0,Number(likes)||0);
+ a.views=Math.max(0,Number(views)||0);
+ saveData();
+}
+
+function deleteAccount(index){
+ if(confirm("ဒီ Account ကို ဖျက်မှာ သေချာပါသလား?")){
+ accounts.splice(index,1);
+ saveData();
+ }
+}
+
+function render(){
+ const box=document.getElementById("accounts");
+ if(accounts.length===0){
+ box.innerHTML="<p>Account မရှိသေးပါ။ Username ထည့်ပြီး စတင်ပါ။</p>";
+ return;
+ }
+ box.innerHTML=accounts.map((a,i)=>`
+ <div class="account">
+ <h3>@${escapeText(a.username)}</h3>
+ <div class="stats">
+ <div>Followers<br><b>${a.followers.toLocaleString()}</b></div>
+ <div>Likes<br><b>${a.likes.toLocaleString()}</b></div>
+ <div>Views<br><b>${a.views.toLocaleString()}</b></div>
+ </div>
+ <button onclick="updateStats(${i})">Update Statistics</button>
+ <button class="delete" onclick="deleteAccount(${i})">Delete Account</button>
+ </div>
+ `).join("");
+}
+
+function escapeText(text){
+ return String(text).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+render();
+</script>
+</body>
+</html>
